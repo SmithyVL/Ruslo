@@ -1,3 +1,4 @@
+import org.gradle.api.JavaVersion.VERSION_25
 import java.lang.Runtime.getRuntime
 
 // Общие плагины для подмодулей.
@@ -8,11 +9,11 @@ plugins {
     // Предоставляет удобный доступ к зависимостям, входящим в текущую выбранную версию Spring Boot.
     id("io.spring.dependency-management")
 
-    // Плагин компилятора Kotlin для JVM.
-    kotlin("jvm")
+    // Подключает поддержку Lombok для Java кода.
+    id("io.freefair.lombok")
 
-    // Плагин Kotlin для того чтобы все классы, используемые Spring, стали открытыми (open).
-    kotlin("plugin.spring")
+    // Включает компиляцию Java кода и доступ к конфигурации зависимостей "api".
+    id("java-library")
 }
 
 // В более старших версиях Mockito требуется явно указывать "javaagent" для выполнения тестов, который для начала нужно
@@ -23,6 +24,8 @@ val mockitoAgent: Configuration = configurations.create("mockitoAgent")
 dependencies {
     val mockito = "org.mockito:mockito-core"
     testImplementation(mockito)
+
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
     // В более старших версиях Mockito требуется явно указывать "javaagent" для выполнения тестов, в том числе и в
     // зависимостях.
@@ -47,8 +50,8 @@ tasks {
         useJUnitPlatform()
 
         jvmArgs(
-            // В более старших версиях Java возникает предупреждение: "Sharing is only supported for bootloader
-            // classes because bootstrap classpath has been appended".
+            // В более старших версиях Java возникает предупреждение: "Sharing is only supported for bootloader classes
+            // because bootstrap classpath has been appended".
             "-Xshare:off",
 
             // Чтобы избежать "WARNING: A terminally deprecated method in sun.misc.Unsafe has been called ...".
@@ -58,7 +61,6 @@ tasks {
             "-javaagent:${mockitoAgent.asPath}"
         )
 
-        // Параллельное выполнение тестов.
         maxParallelForks = (getRuntime().availableProcessors() / 2).coerceAtLeast(1)
 
         // Создание новой ВМ после выполнения очередных 100 тестов. Уменьшать значение не рекомендуется. Оно должно быть
@@ -67,9 +69,9 @@ tasks {
     }
 }
 
-// Конфигурация версии JVM для Kotlin.
-kotlin {
-    jvmToolchain(24)
+java {
+    sourceCompatibility = VERSION_25
+    targetCompatibility = VERSION_25
 }
 
 // Общая информация о подмодуле.

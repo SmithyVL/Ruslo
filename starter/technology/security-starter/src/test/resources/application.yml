@@ -1,0 +1,8 @@
+jwt:
+  issuer: Ruslo
+  key: test-secret-key-very-strong-32-bytes!!!!
+  expiration: PT1H
+
+security:
+  permitAllPaths:
+    - /test

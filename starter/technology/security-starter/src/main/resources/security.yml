@@ -1,0 +1,11 @@
+jwt:
+  issuer: ${JWT_ISSUER:Ruslo}
+  key: ${JWT_KEY}
+  expiration: ${JWT_EXPIRATION:PT1H}
+
+security:
+  permitAllPaths:
+    - "/swagger-ui/**"
+    - "/v3/api-docs/**"
+    - "/auth/**"
+    - "/ws/**"

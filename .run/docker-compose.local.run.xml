@@ -1,0 +1,13 @@
+<component name="ProjectRunConfigurationManager">
+    <configuration default="false" name="docker-compose.local" type="docker-deploy" factoryName="docker-compose.yml">
+        <deployment type="docker-compose.yml">
+            <settings>
+                <option name="envFilePath" value=".env"/>
+                <option name="composeSourceFile" value="docker-compose.local.yml"/>
+                <option name="upDetach" value="true"/>
+                <option name="upCreateContainers" value="true"/>
+            </settings>
+        </deployment>
+        <method v="2"/>
+    </configuration>
+</component>

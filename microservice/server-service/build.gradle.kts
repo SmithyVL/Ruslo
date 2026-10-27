@@ -4,26 +4,20 @@ plugins {
 
 dependencies {
     runtimeOnly(libs.databasePostgres)
-    runtimeOnly(libs.kotlinReflect)
 
-    implementation(libs.springBootStarterWebflux)
-    implementation(libs.springBootStarterDataR2dbc)
-    implementation(libs.springBootStarterLiquibase)
-    implementation(libs.databasePostgresR2dbc)
-    implementation(libs.kotlinxCoroutinesReactor)
-    implementation(libs.springDocWebflux)
-    implementation(project(":library:util:exceptions-core"))
-    implementation(project(":library:util:common-database"))
-    implementation(project(":library:dto:server-dto"))
-    implementation(project(":library:dto:member-dto"))
-    implementation(project(":library:dto:role-dto"))
+    implementation(libs.springBootStarterWeb)
+    implementation(libs.springBootStarterDataJpa)
+    implementation(libs.springDocWebMvc)
+    implementation(project(":libs:exceptions-core"))
+    implementation(project(":libs:database-core"))
+    implementation(project(":libs:dto:server-dto"))
+    implementation(project(":libs:dto:member-dto"))
+    implementation(project(":libs:dto:role-dto"))
 
     testImplementation(libs.springBootStarterTest)
-    testImplementation(libs.testcontainersPostgres)
-    testImplementation(libs.testcontainersJunit5)
+    testRuntimeOnly(libs.h2)
 }
 
-// Включаем эту задачу для подмодуля, который является "Spring Boot" приложением.
 tasks.bootJar {
     enabled = true
 }

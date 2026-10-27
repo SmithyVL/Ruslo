@@ -1,4 +1,0 @@
-databaseChangeLog:
-  - include:
-      file: db.init-tables.yaml
-      relativeToChangelogFile: true

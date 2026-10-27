@@ -1,50 +1,52 @@
 [versions]
+lombokPlugin = "9.7.0"
 springBoot = "4.1.0"
-kotlin = "2.4.10"
 jwt = "0.13.0"
-springDoc = "3.0.3"
+springDoc = "3.1.0"
+wiremockSpringBoot = "4.1.0"
 
 [libraries]
 # Spring Boot.
-springBootStarterWebflux = { module = "org.springframework.boot:spring-boot-starter-webflux" }
-springBootStarterIntegration = { module = "org.springframework.boot:spring-boot-starter-integration" }
+springBootStarterWeb = { module = "org.springframework.boot:spring-boot-starter-web" }
+springBootStarterWebsocket = { module = "org.springframework.boot:spring-boot-starter-websocket" }
 springBootStarter = { module = "org.springframework.boot:spring-boot-starter" }
 
 # Spring.
-springWebflux = { module = "org.springframework:spring-webflux" }
 springContext = { module = "org.springframework:spring-context" }
 
 # Валидация.
 jakartaValidation = { module = "jakarta.validation:jakarta.validation-api" }
 
 # Документация.
-springDocWebflux = { module = "org.springdoc:springdoc-openapi-starter-webflux-ui", version.ref = "springDoc" }
+springDocWebMvc = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springDoc" }
 
 # Безопасность.
 springBootStarterSecurity = { module = "org.springframework.boot:spring-boot-starter-security" }
 jwtJackson = { module = "io.jsonwebtoken:jjwt-jackson", version.ref = "jwt" }
 jwtImpl = { module = "io.jsonwebtoken:jjwt-impl", version.ref = "jwt" }
+jwtApi = { module = "io.jsonwebtoken:jjwt-api", version.ref = "jwt" }
 
 # Работа с базой данных.
-springBootStarterDataR2dbc = { module = "org.springframework.boot:spring-boot-starter-data-r2dbc" }
-springBootStarterLiquibase = { module = "org.springframework.boot:spring-boot-starter-liquibase" }
-springDataCommons = { module = "org.springframework.data:spring-data-commons" }
-databasePostgresR2dbc = { module = "org.postgresql:r2dbc-postgresql" }
+springBootStarterDataJpa = { module = "org.springframework.boot:spring-boot-starter-data-jpa" }
+springDataJpa = { module = "org.springframework.data:spring-data-jpa" }
+jakartaPersistence = { module = "jakarta.persistence:jakarta.persistence-api" }
 databasePostgres = { module = "org.postgresql:postgresql" }
 
 # Работа с JSON.
 jacksonDatabind = { module = "tools.jackson.core:jackson-databind" }
+jacksonAnnotation = { module = "com.fasterxml.jackson.core:jackson-annotations" }
 
-# Котлин.
-kotlinxCoroutinesReactor = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-reactor" }
-kotlinReflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
+# Остальное.
+lombok = { module = "org.projectlombok:lombok" }
 
 # Тесты.
 springBootStarterTest = { module = "org.springframework.boot:spring-boot-starter-test" }
+springBootTestAutoconfigure = { module = "org.springframework.boot:spring-boot-test-autoconfigure" }
+h2 = { module = "com.h2database:h2" }
+wiremockSpringBoot = { module = "org.wiremock.integrations:wiremock-spring-boot", version.ref = "wiremockSpringBoot" }
 testcontainersPostgres = { module = "org.testcontainers:testcontainers-postgresql" }
 testcontainersJunit5 = { module = "org.testcontainers:testcontainers-junit-jupiter" }
 
 [plugins]
+lombok = { id = "io.freefair.lombok", version.ref = "lombokPlugin" }
 springBoot = { id = "org.springframework.boot", version.ref = "springBoot" }
-kotlinJvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
-kotlinSpring = { id = "org.jetbrains.kotlin.plugin.spring", version.ref = "kotlin" }

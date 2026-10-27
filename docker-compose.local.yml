@@ -1,0 +1,129 @@
+services:
+  gateway-microservice:
+    container_name: gateway-microservice
+    build:
+      context: .
+      dockerfile: microservice/gateway-service/Dockerfile
+    environment:
+      SERVICE_PORT: ${GATEWAY_PORT:-8082}
+      CHANNEL_SERVICE_CLIENT_URL: http://channel-microservice:8080
+      SERVER_SERVICE_CLIENT_URL: http://server-microservice:8080
+      USER_SERVICE_CLIENT_URL: http://user-microservice:8080
+      JWT_KEY: ${JWT_KEY}
+      JWT_ISSUER: ${JWT_ISSUER:-Ruslo}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-P30D}
+      SERVICE_DB_HOST: ${GATEWAY_DB_HOST:-postgres}
+      SERVICE_DB_PORT: ${GATEWAY_DB_PORT:-5432}
+      SERVICE_DB_USERNAME: ${SERVICE_DB_USERNAME}
+      SERVICE_DB_PASSWORD: ${SERVICE_DB_PASSWORD}
+      SERVICE_NAME: gateway-microservice
+    ports:
+      - "${GATEWAY_PORT:-8082}:8080"
+    networks:
+      - app_network
+    depends_on:
+      - channel-microservice
+      - server-microservice
+      - user-microservice
+
+  channel-microservice:
+    container_name: channel-microservice
+    build:
+      context: .
+      dockerfile: microservice/channel-service/Dockerfile
+    environment:
+      SERVICE_PORT: ${CHANNEL_PORT:-8081}
+      SERVICE_DB_HOST: channel-postgres
+      SERVICE_DB_PORT: ${CHANNEL_DB_PORT:-5432}
+      SERVICE_DB_USERNAME: ${SERVICE_DB_USERNAME}
+      SERVICE_DB_PASSWORD: ${SERVICE_DB_PASSWORD}
+      SERVICE_NAME: channel-microservice
+    ports:
+      - "${CHANNEL_PORT:-8081}:8080"
+    networks:
+      - app_network
+    depends_on:
+      - channel-postgres
+
+  channel-postgres:
+    container_name: channel-postgres
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${SERVICE_DB_USERNAME}
+      POSTGRES_PASSWORD: ${SERVICE_DB_PASSWORD}
+      POSTGRES_DB: channel_service
+    volumes:
+      - channel_postgres_data:/var/lib/postgresql
+    networks:
+      - app_network
+
+  server-microservice:
+    container_name: server-microservice
+    build:
+      context: .
+      dockerfile: microservice/server-service/Dockerfile
+    environment:
+      SERVICE_PORT: ${SERVER_PORT:-8083}
+      SERVICE_DB_HOST: server-postgres
+      SERVICE_DB_PORT: ${SERVER_DB_PORT:-5432}
+      SERVICE_DB_USERNAME: ${SERVICE_DB_USERNAME}
+      SERVICE_DB_PASSWORD: ${SERVICE_DB_PASSWORD}
+      SERVICE_NAME: server-microservice
+    ports:
+      - "${SERVER_PORT:-8083}:8080"
+    networks:
+      - app_network
+    depends_on:
+      - server-postgres
+
+  server-postgres:
+    container_name: server-postgres
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${SERVICE_DB_USERNAME}
+      POSTGRES_PASSWORD: ${SERVICE_DB_PASSWORD}
+      POSTGRES_DB: server_service
+    volumes:
+      - server_postgres_data:/var/lib/postgresql
+    networks:
+      - app_network
+
+  user-microservice:
+    container_name: user-microservice
+    build:
+      context: .
+      dockerfile: microservice/user-service/Dockerfile
+    environment:
+      SERVICE_PORT: ${USER_PORT:-8084}
+      SERVICE_DB_HOST: user-postgres
+      SERVICE_DB_PORT: ${USER_DB_PORT:-5432}
+      SERVICE_DB_USERNAME: ${SERVICE_DB_USERNAME}
+      SERVICE_DB_PASSWORD: ${SERVICE_DB_PASSWORD}
+      SERVICE_NAME: user-microservice
+    ports:
+      - "${USER_PORT:-8084}:8080"
+    networks:
+      - app_network
+    depends_on:
+      - user-postgres
+
+  user-postgres:
+    container_name: user-postgres
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${SERVICE_DB_USERNAME}
+      POSTGRES_PASSWORD: ${SERVICE_DB_PASSWORD}
+      POSTGRES_DB: user_service
+    volumes:
+      - user_postgres_data:/var/lib/postgresql
+    networks:
+      - app_network
+
+volumes:
+  channel_postgres_data:
+  server_postgres_data:
+  user_postgres_data:
+
+networks:
+  app_network:
+    driver: bridge

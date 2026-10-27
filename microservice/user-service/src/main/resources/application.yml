@@ -1,43 +1,26 @@
-# Для локального запуска каждого сервиса нужно в ручную указать порт.
 server:
-  port: ${SERVICE_PORT:8080}
+  port: ${SERVICE_PORT:8084}
 
-# Количество логов. При "true" будет отображено больше логов.
-debug: ${FULL_DEBUG:true}
-
-# Логирование запросов к БД.
 logging:
   level:
     tech:
       ruslo: ${LOGGING_LEVEL:debug}
     org:
-      springframework:
-        # Логирование SQL запросов.
-        r2dbc: ${LOGGING_LEVEL_R2DBC:debug}
-    io:
-      r2dbc:
-        postgresql:
-          # Логирование параметров SQL запросов.
-          PARAM: ${logging.level.org.springframework.r2dbc}
+      hibernate:
+        SQL: WARN
 
 spring:
-  # Общие настройки Spring.
   main:
-    # Выключить баннер в логах.
     banner-mode: off
-    # Уменьшение количества начальных логов.
     log-startup-info: false
 
-  # Настройки реактивной БД.
-  r2dbc:
-    url: r2dbc:postgresql://${SERVICE_DB_HOST:localhost}:${SERVICE_DB_PORT:5432}/user_service
-    username: ${SERVICE_DB_USERNAME:admin}
-    password: ${SERVICE_DB_PASSWORD:admin}
-
-  # Настройки версионирования БД.
-  liquibase:
+  datasource:
     url: jdbc:postgresql://${SERVICE_DB_HOST:localhost}:${SERVICE_DB_PORT:5432}/user_service
-    user: ${spring.r2dbc.username}
-    password: ${spring.r2dbc.password}
+    username: ${SERVICE_DB_USERNAME:admin}
+    password: ${SERVICE_DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
-    show-summary: off
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false

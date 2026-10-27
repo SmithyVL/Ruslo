@@ -6,8 +6,7 @@ plugins {
 dependencies {
     // Для появления нужных плагинов/зависимостей в conventional плагине нужно объявить их как зависимости в этом файле.
     implementation(plugin(libs.plugins.springBoot))
-    implementation(plugin(libs.plugins.kotlinJvm))
-    implementation(plugin(libs.plugins.kotlinSpring))
+    implementation(plugin(libs.plugins.lombok))
 }
 
 /**
