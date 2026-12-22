@@ -15,6 +15,7 @@ dependencies {
     implementation(project(":libs:dto:role-dto"))
 
     testImplementation(libs.springBootStarterTest)
+    testImplementation(libs.springBootStarterDataJpaTest)
     testRuntimeOnly(libs.h2)
 }
 

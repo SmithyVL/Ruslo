@@ -13,6 +13,7 @@ dependencies {
     implementation(project(":libs:dto:user-dto"))
 
     testImplementation(libs.springBootStarterTest)
+    testImplementation(libs.springBootStarterDataJpaTest)
     testRuntimeOnly(libs.h2)
 }
 

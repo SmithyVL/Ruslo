@@ -14,6 +14,7 @@ dependencies {
     implementation(project(":libs:dto:message-dto"))
 
     testImplementation(libs.springBootStarterTest)
+    testImplementation(libs.springBootStarterDataJpaTest)
     testRuntimeOnly(libs.h2)
 }
 

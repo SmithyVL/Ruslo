@@ -1,5 +1,5 @@
 // Базовый адрес шлюза.
-const baseUrl = "http://localhost:8082/ruslo/gateway-service/"
+const baseUrl = "http://localhost:8082/"
 
 /**
  * Инициализирует параметры инициализации запроса API.

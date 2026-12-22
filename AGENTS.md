@@ -1,51 +1,40 @@
----
-apply: always
-mode: all
----
+# Ruslo
 
-# Project — Quick Reference
+Мессенджер-приложение. Backend — Java (Spring Boot), frontend — Vue.js 3.
 
-## Стек
+## Команды
 
-> **Заполняется при инициализации проекта** — см. `.gigacode/rules/session-management.md` — секция "Инициализация нового
-> проекта".
+### Сборка и тесты
 
-## Agents (7)
+```bash
+./gradlew :microservice:user-service:test       # тесты одного сервиса
+./gradlew test                                  # все тесты
+./gradlew build -x test                         # сборка без тестов
+```
 
-> **Полная маршрутизация в `.gigacode/rules/routing-rules.md`** — Routing Table.
+### Запуск
 
-> **Общие правила поведения в `.gigacode/rules/agent-behavior.md`** — access control, project specificity, pre-result
-> check.
+Backend и frontend — см. [README.md](README.md).
 
-## Agent Routing
+На Windows PowerShell npm запускается только через `npm.cmd` или `cmd /c "npm ..."` — `.ps1`-обёртка блокируется политикой выполнения.
 
-> **Управление контекстом сессии** в `.gigacode/rules/session-management.md`.
+## Структура
 
-> **Контекст** — `.gigacode/CONTEXT.md` (индекс), `.gigacode/CONTEXT-store/` (по веткам).
+```
+Ruslo/
+├── microservice/          # 4 микросервиса: gateway, user, server, channel
+├── libs/                  # DTO, интерфейсы клиентов, исключения, база
+├── starter/               # Клиентские и технологические стартеры
+├── ui/                    # Vue.js 3 + TypeScript + Vuetify
+├── docs/                  # Документация проекта
+└── buildSrc/              # Плагин сборки conventional-plugin
+```
 
-> **Проектная специфика** в `docs/` — backend, testing, architecture, deployment, domain, security.
+## Документация
 
-## Правила работы
-
-1. Использовать Agent tool для независимых задач (экономит контекст)
-2. Дробить большие задачи на подзадачи через task-parallelism (`.gigacode/rules/task-parallelism.md`)
-3. **Баланс контекста**: читать файлы когда они нужны для задачи
-4. **Параллельная работа**: каждый агент пишет в свою папку `.gigacode/CONTEXT-store/<branch>/`
-5. **Каскадная маршрутизация**: агент может делегировать другому (см. `.gigacode/rules/routing-rules.md`)
-6. **Проектная специфика**: запрещена в agent/skill/rule файлах — только `docs/` и `CONTEXT-store/` (см.
-   `.gigacode/rules/agent-behavior.md`)
-7. **Pre-Result Check**: backend/frontend ОБЯЗАНЫ вызвать code-reviewer перед выдачей результата (см.
-   `agent-behavior.md`)
-
-## Session lifecycle
-
-> **Начало/завершение сессии и инициализация проекта** в `.gigacode/agents/ai-engineer.md` — секция "Session Lifecycle".
-
-> **Проектная специфика** в `docs/` — 6 файлов по доменам.
-
-> **Автоматическая настройка нового проекта** — ai-engineer предлагает автоматическую настройку с дефолтными значениями
-> (см. `.gigacode/rules/session-management.md`).
-
-## Запрещённые команды
-
-> **Полные правила** в `.gigacode/rules/prohibited-commands.md`.
+- [docs/architecture.md](docs/architecture.md) — слои, пакеты, DTO/Entity.
+- [docs/backend.md](docs/backend.md) — дизайн API, транзакции, надёжность.
+- [docs/testing.md](docs/testing.md) — паттерны тестов, именование, моки.
+- [docs/deployment.md](docs/deployment.md) — Docker, docker-compose.
+- [docs/domain.md](docs/domain.md) — сущности, бизнес-правила.
+- [docs/security.md](docs/security.md) — JWT, пароли, авторизация.

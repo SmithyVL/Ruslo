@@ -27,7 +27,7 @@ public class User extends BaseEntity {
     @Column(nullable = false)
     private String password;
 
-    @Column(name = "created_date", nullable = false, columnDefinition = "timestamptz")
+    @Column(name = "created_date", nullable = false, columnDefinition = "timestamp with time zone")
     @CreationTimestamp
     private Instant createdDate;
 }

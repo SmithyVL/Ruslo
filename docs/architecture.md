@@ -1,47 +1,40 @@
----
-name: architecture
-description: Architecture patterns, package structure, DTO/Entity, thin controller. Загружается при работе с архитектурой.
----
+# Архитектура
 
-# Architecture Patterns — Ruslo
+## Слои
 
-## Architecture
+Каждый запрос проходит через четыре слоя:
 
-- Thin controller → Handler (`@Service` in `controller` package) → Service → Repository
-- Controller in microservice implements `*Client` interface from `libs/dto`
-- `starter/client` contains `*ClientImpl` implementations on RestClient
-- No JPA relationships — foreign keys as `long` IDs
-- `@CreationTimestamp` for all timestamp fields
-- Position-based ordering for channels and messages
-- MemberRole as associative entity
+```
+Controller → Handler → Service → Repository
+```
 
-## Package Structure
+- **Controller** — тонкий: только маршрутизация и делегирование. Реализует интерфейс `*Client` из `libs/dto`.
+- **Handler** — `@Service` в пакете `controller`. Преобразует DTO ↔ Entity, вызывает Service.
+- **Service** — вся бизнес-логика. Работает с Entity, не знает о DTO.
+- **Repository** — доступ к данным. Знает только о Entity.
+
+## Пакеты
 
 ```
 tech.ruslo
-├── <service>          # Application, controller, service, mapper, exception
-│   ├── controller/    # Controller (Client interface) + Handler (@Service)
+├── <service>
+│   ├── controller/    # Controller + Handler
 │   ├── database/      # entity, repository
 │   ├── service/       # Service, ServiceImpl
-│   └── exception/     # ControllerAdvice, *Errors enum
-├── core               # exceptions, database (BaseEntity)
+│   └── exception/     # ControllerAdvice, *Errors
+├── core               # BaseEntity, исключения
 ├── channel.dto        # ChannelDto, MessageDto, ChannelTypes
 ├── server.dto         # ServerDto, MemberDto, Permissions
 └── user.dto           # UserDto
 ```
 
-## DTO/Entity
+## DTO и Entity
 
-- DTO = Java records
-- Entity = BaseEntity + Lombok
-- Mapper = public final utility class
-- DTO → Entity via mapper (not directly)
+- DTO — Java records, живут в `libs/dto`.
+- Entity — наследуют `BaseEntity` (id), anotации Lombok (`@Getter`, `@Setter`, `@SuperBuilder`).
+- Преобразование DTO ↔ Entity — через Mapper (final utility-класс), не напрямую.
 
-## Hard Constraints
+## Ключи и связи
 
-- ❌ `catch (Throwable)` — only `Exception` or narrower
-- ❌ `Optional` in parameters/fields/constructors
-- ❌ Manual constructors/getters — use Lombok
-- ❌ Comments in code — extract logic into method with clear name
-- ❌ Jackson 2 (`com.fasterxml.jackson.databind`) — only Jackson 3
-- ❌ Magic numbers/strings — every number/literal must be a constant
+- Внешние ключи — primitve `long` поля, без JPA-связей (`@ManyToOne` и т.п.).
+- Связи_many_to_many_ реализованы через ассоциативные сущности (например, `MemberRole`).

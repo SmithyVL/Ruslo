@@ -30,7 +30,7 @@ public class Server extends BaseEntity {
     @Column(name = "default_role_id")
     private Long defaultRoleId;
 
-    @Column(name = "created_date", nullable = false, columnDefinition = "timestamptz")
+    @Column(name = "created_date", nullable = false, columnDefinition = "timestamp with time zone")
     @CreationTimestamp
     private Instant createdDate;
 }

@@ -14,9 +14,6 @@ springBootStarter = { module = "org.springframework.boot:spring-boot-starter" }
 # Spring.
 springContext = { module = "org.springframework:spring-context" }
 
-# Валидация.
-jakartaValidation = { module = "jakarta.validation:jakarta.validation-api" }
-
 # Документация.
 springDocWebMvc = { module = "org.springdoc:springdoc-openapi-starter-webmvc-ui", version.ref = "springDoc" }
 
@@ -41,11 +38,9 @@ lombok = { module = "org.projectlombok:lombok" }
 
 # Тесты.
 springBootStarterTest = { module = "org.springframework.boot:spring-boot-starter-test" }
-springBootTestAutoconfigure = { module = "org.springframework.boot:spring-boot-test-autoconfigure" }
+springBootStarterDataJpaTest = { module = "org.springframework.boot:spring-boot-starter-data-jpa-test" }
 h2 = { module = "com.h2database:h2" }
 wiremockSpringBoot = { module = "org.wiremock.integrations:wiremock-spring-boot", version.ref = "wiremockSpringBoot" }
-testcontainersPostgres = { module = "org.testcontainers:testcontainers-postgresql" }
-testcontainersJunit5 = { module = "org.testcontainers:testcontainers-junit-jupiter" }
 
 [plugins]
 lombok = { id = "io.freefair.lombok", version.ref = "lombokPlugin" }

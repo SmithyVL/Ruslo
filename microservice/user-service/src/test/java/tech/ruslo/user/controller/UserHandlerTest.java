@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.test.context.TestConstructor;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import tech.ruslo.core.exceptions.DuplicateException;
 import tech.ruslo.core.exceptions.NotFoundException;
@@ -21,23 +22,21 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.context.TestConstructor.AutowireMode.ALL;
 
 @SpringJUnitConfig(UserHandlerTest.Config.class)
-@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
+@TestConstructor(autowireMode = ALL)
 class UserHandlerTest {
-    private static final UserRepository REPOSITORY = mock(UserRepository.class);
+    @MockitoBean
+    private UserRepository repository;
 
     @Autowired
     private UserHandler handler;
 
     @Configuration
     static class Config {
-        @Bean
-        static UserRepository repository() {
-            return REPOSITORY;
-        }
-
         @Bean
         static UserService userService(UserRepository repository) {
             return new UserServiceImpl(repository);
@@ -59,20 +58,20 @@ class UserHandlerTest {
                     .password("hash")
                     .createdDate(Instant.parse("2026-01-01T00:00:00Z"))
                     .build();
-            when(REPOSITORY.save(any(User.class))).thenReturn(saved);
-            when(REPOSITORY.existsByUsername(any())).thenReturn(false);
+            when(repository.save(any(User.class))).thenReturn(saved);
+            when(repository.existsByUsername(any())).thenReturn(false);
 
             var result = handler.save(new UserDto(null, "smithy", "hash", null));
 
             assertThat(result.id()).isEqualTo(7L);
             assertThat(result.username()).isEqualTo("smithy");
             assertThat(result.createdDate()).isEqualTo(saved.getCreatedDate());
-            verify(REPOSITORY).save(any(User.class));
+            verify(repository).save(any(User.class));
         }
 
         @Test
         void duplicate_username_when_saves_then_propagates_duplicate() {
-            when(REPOSITORY.existsByUsername(any())).thenReturn(true);
+            when(repository.existsByUsername(any())).thenReturn(true);
 
             assertThatThrownBy(() -> handler.save(new UserDto(null, "smithy", "hash", null)))
                     .isInstanceOf(DuplicateException.class);
@@ -84,7 +83,7 @@ class UserHandlerTest {
         @Test
         void valid_username_when_finds_then_returns_dto() {
             var found = User.builder().id(1L).username("smithy").password("hash").build();
-            when(REPOSITORY.findByUsername("smithy")).thenReturn(Optional.of(found));
+            when(repository.findByUsername("smithy")).thenReturn(Optional.of(found));
 
             var result = handler.find("smithy");
 
@@ -95,7 +94,7 @@ class UserHandlerTest {
         @Test
         void valid_id_when_finds_then_returns_dto() {
             var found = User.builder().id(2L).username("other").password("hash").build();
-            when(REPOSITORY.findById(2L)).thenReturn(Optional.of(found));
+            when(repository.findById(2L)).thenReturn(Optional.of(found));
 
             var result = handler.find(2L);
 
@@ -104,7 +103,7 @@ class UserHandlerTest {
 
         @Test
         void missing_user_when_finds_then_propagates_not_found() {
-            when(REPOSITORY.findById(999L)).thenReturn(Optional.empty());
+            when(repository.findById(999L)).thenReturn(Optional.empty());
 
             assertThatThrownBy(() -> handler.find(999L))
                     .isInstanceOf(NotFoundException.class);

@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import {ref} from "vue"
+import {useRouter} from "vue-router"
 import RusloTextField from "@/components/form/RusloTextField.vue"
 import RusloSubmitBtn from "@/components/containment/button/RusloSubmitBtn.vue"
 import RusloPlainBtn from "@/components/containment/button/RusloPlainBtn.vue"
@@ -9,6 +10,7 @@ import authApi from "@/api/authApi"
 import rules from "@/util/rules"
 import RusloDatePicker from "@/components/form/RusloDatePicker.vue";
 
+const router = useRouter()
 const form = ref()
 const loading = ref()
 const errMsg = ref()
@@ -24,7 +26,10 @@ function signUp() {
 
   loading.value = true
   authApi.signUp(signUpDto.value)
-    .then(() => console.log(`Регистрация успешно завершена`))
+    .then((token) => {
+      localStorage.setItem("token", token)
+      router.push("/home")
+    })
     .catch(error => errMsg.value = error.message)
     .finally(() => loading.value = false)
 }

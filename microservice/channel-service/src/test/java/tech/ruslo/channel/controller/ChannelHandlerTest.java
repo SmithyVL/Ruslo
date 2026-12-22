@@ -3,7 +3,10 @@ package tech.ruslo.channel.controller;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.test.context.TestConstructor;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import tech.ruslo.channel.database.entity.Channel;
 import tech.ruslo.channel.database.repository.ChannelRepository;
@@ -15,7 +18,8 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.context.TestConstructor.AutowireMode.ALL;
 import static tech.ruslo.channel.dto.enumerations.ChannelTypes.TEXT;
 import static tech.ruslo.channel.dto.enumerations.ChannelTypes.VOICE;
@@ -23,25 +27,22 @@ import static tech.ruslo.channel.dto.enumerations.ChannelTypes.VOICE;
 @SpringJUnitConfig(ChannelHandlerTest.Config.class)
 @TestConstructor(autowireMode = ALL)
 class ChannelHandlerTest {
-    private static final long CHANNEL_ID = 1;
-    private static final ChannelRepository CHANNEL_REPOSITORY = mock(ChannelRepository.class);
+    private static final long CHANNEL_ID = 1L;
+
+    @MockitoBean
+    private ChannelRepository repository;
 
     @Autowired
-    private ChannelHandler channelHandler;
+    private ChannelHandler handler;
 
-    @org.springframework.context.annotation.Configuration
+    @Configuration
     static class Config {
-        @org.springframework.context.annotation.Bean
-        static ChannelRepository channelRepository() {
-            return CHANNEL_REPOSITORY;
-        }
-
-        @org.springframework.context.annotation.Bean
+        @Bean
         static ChannelService channelService(ChannelRepository repository) {
             return new ChannelServiceImpl(repository);
         }
 
-        @org.springframework.context.annotation.Bean
+        @Bean
         static ChannelHandler channelHandler(ChannelService service) {
             return new ChannelHandler(service);
         }
@@ -52,9 +53,9 @@ class ChannelHandlerTest {
         @Test
         void givenChannel_whenSave_returnChannel() {
             var saved = Channel.builder().id(CHANNEL_ID).type(TEXT.name()).build();
-            when(CHANNEL_REPOSITORY.save(any(Channel.class))).thenReturn(saved);
+            when(repository.save(any(Channel.class))).thenReturn(saved);
 
-            var result = channelHandler.save(new ChannelDto(null, TEXT, 1L, "general", null, null));
+            var result = handler.save(new ChannelDto(null, TEXT, 1L, "general", null, null));
 
             assertThat(result.id()).isEqualTo(CHANNEL_ID);
         }
@@ -65,9 +66,9 @@ class ChannelHandlerTest {
                     Channel.builder().id(1L).type("TEXT").serverId(1L).name("a").position(0L).build(),
                     Channel.builder().id(2L).type("VOICE").serverId(1L).name("b").position(1L).build()
             );
-            when(CHANNEL_REPOSITORY.saveAll(any())).thenReturn(saved);
+            when(repository.saveAll(any())).thenReturn(saved);
 
-            var result = channelHandler.save(List.of(
+            var result = handler.save(List.of(
                     new ChannelDto(null, TEXT, 1L, "a", null, null),
                     new ChannelDto(null, VOICE, 1L, "b", null, null)
             ));
@@ -81,9 +82,9 @@ class ChannelHandlerTest {
     class DeleteChannel {
         @Test
         void givenChannelId_whenDelete_returnChannel() {
-            channelHandler.delete(CHANNEL_ID);
+            handler.delete(CHANNEL_ID);
 
-            verify(CHANNEL_REPOSITORY).deleteById(CHANNEL_ID);
+            verify(repository).deleteById(CHANNEL_ID);
         }
     }
 }

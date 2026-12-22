@@ -1,46 +1,40 @@
----
-name: backend
-description: Backend patterns, API design, transactions, migrations, reliability. Загружается при работе с backend-задачами.
----
+# Backend
 
-# Backend Patterns — Ruslo
+## Дизайн API
 
-## API Design
+### Чек-лист перед коммитом
 
-### Contract
+- Валидация входа на границе (controller)?
+- Авторизация проверяет владение ресурсом, не только аутентификацию?
+- Дубликаты, повторы, таймауты, частичная запись обработаны?
+- Ошибки не утекают секреты?
 
-- Input validated at boundary (controller → Handler)?
-- Authorization checks resource ownership (not only authentication)?
-- Duplicate/retry/timeout/partial write handled?
-- Errors without secret leakage?
-- DTO records match `*Client` interface contract?
+### Паттерны
 
-### Patterns
+- Контроллер тонкий: маршрутизация + делегирование в Handler.
+- Handler — `@Service` в пакете `controller`.
+- Service — вся бизнес-логика.
+- Repository — только Entity, не DTO.
+- Ошибки — enum с методом `format(Object... args)`.
 
-- Controller thin: only routing + delegation to Handler
-- Handler = `@Service` in `controller` package
-- Service contains all business logic
-- Repository knows nothing about DTOs (only entities)
-- Error enum with `format(Object... args)` method
+## Транзакции
 
-## Transactions
+- `@Transactional` на методах Service.
+- Конфликт (дубликат) — `DuplicateException` → HTTP 409.
+- Не найдено — `NotFoundException` → HTTP 404.
+- Проверки владения: `server_id`, `author_id`.
 
-- `@Transactional` on Service methods
-- Conflict handling: `DuplicateException` → 409
-- Not found: `NotFoundException` → 404
-- Ownership checks: `server_id`, `author_id`
+## Миграции
 
-## Migrations
+**Внимание:** миграций нет. Схема БД управляется через `spring.jpa.hibernate.ddl-auto: update` — подходит только для разработки, не для продакшена.
 
-- No Liquibase: `spring.jpa.hibernate.dd-auto: update`
-- Column names: snake_case
-- Table names: snake_case plural
-- Unique constraints on new fields
-- Backward compatible with old code
+- Имена колонок и таблиц — snake_case, таблицы во множественном числе.
+- Уникальные ограничения на новые поля.
+- Обратная совместимость со старым кодом.
 
-## Reliability
+## Надёжность
 
-- Idempotency for write operations
-- Retries and timeouts for external calls (`*Client`)
-- Partial failure handling
-- Observability via logs and metrics
+- Идемпотентность для write-операций.
+- Повторы и таймауты для внешних вызовов (`*Client`).
+- Обработка частичных сбоев.
+- Наблюдаемость через логи и метрики.

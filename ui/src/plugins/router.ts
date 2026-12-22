@@ -33,8 +33,7 @@ router.beforeEach(
     from,
     next,
   ) => {
-    //const authToken = localStorage.getItem("token")
-    const authToken = null
+    const authToken = localStorage.getItem("token")
     const publicPages = new Set<string>(["/", "/sign-in", "/sign-up"])
 
     if (authToken !== null && authToken !== "undefined") {

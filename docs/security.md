@@ -1,38 +1,32 @@
----
-name: security
-description: JWT, BCrypt, authorization, input validation. Загружается при работе с безопасностью.
----
-
-# Security Patterns — Ruslo
+# Безопасность
 
 ## JWT
 
-- Key mandatory without default
-- Issuer: `${JWT_ISSUER:Ruslo}`
-- Expiration: `${JWT_EXPIRATION:PT1H}` (overridden via docker-compose = P30D)
-- jjwt 0.13+ (`Jwts.parser().verifyWith()`)
-- Validate issuer, expiration, signature
+- Ключ обязателен, без дефолта.
+- Issuer: `${JWT_ISSUER:Ruslo}`.
+- Expiration: `${JWT_EXPIRATION:PT1H}` (в docker-compose переопределяется на P30D).
+- Библиотека: jjwt 0.13+.
+- Валидация: issuer, expiration, подпись.
 
-## Password Encoding
+## Пароли
 
-- BCrypt/PBKDF2 only
-- No MD5/SHA
-- Password not logged or returned in DTO
+- Только BCrypt или PBKDF2.
+- Без MD5/SHA.
+- Пароль не логируется, не возвращается в DTO.
 
-## Authorization
+## Авторизация
 
-- Authorization checked against resource (not only authentication)
-- Ownership checks: `server_id`, `author_id`
-- Public vs private endpoints
+- Проверка владения ресурсом (`server_id`, `author_id`), не только аутентификация.
+- Публичные и приватные эндпоинты разделены.
 
-## Input Validation
+## Валидация входа
 
-- Input validated at boundary (controller)
-- DTOs validated
-- No raw SQL in `@Query` without parameters
-- No string concatenation in SQL
+- Валидация на границе (controller).
+- DTO валидируются.
+- Нет сырого SQL в `@Query` без параметров.
+- Нет конкатенации строк в SQL.
 
-## Error Handling
+## Ошибки
 
-- Error messages not leaked (stack traces, internal details)
-- No secret leak in error responses
+- Сообщения об ошибках не содержат stack traces или внутренних деталей.
+- Секреты не утекают в ответы об ошибках.

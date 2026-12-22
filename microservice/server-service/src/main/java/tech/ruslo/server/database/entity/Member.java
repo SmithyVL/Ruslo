@@ -27,7 +27,7 @@ public class Member extends BaseEntity {
     @Column(name = "user_id", nullable = false)
     private long userId;
 
-    @Column(name = "joining_date", nullable = false, columnDefinition = "timestamptz")
+    @Column(name = "joining_date", nullable = false, columnDefinition = "timestamp with time zone")
     @CreationTimestamp
     private Instant joiningDate;
 }

@@ -1,40 +1,36 @@
----
-name: domain
-description: Domain entities, business rules, workflows, data flow. Загружается при работе с доменом.
----
+# Домен
 
-# Domain Model — Ruslo
+## Сущности
 
-## Core Entities
+- **User** — username, passwordHash, createdDate.
+- **Server** — ownerId, name, defaultRoleId, createdDate.
+- **Channel** — type (TEXT/VOICE), serverId, name, position, parentId.
+- **Message** — channelId, authorId, type, content, position, createdDate, updatedDate.
+- **Member** — serverId, userId, joiningDate.
+- **Role** — serverId, name, permissions, position.
+- **MemberRole** — ассоциативная сущность (member + role).
 
-- **User**: username, passwordHash, createdDate
-- **Server**: ownerId, name, defaultRoleId, createdDate
-- **Channel**: type (TEXT/VOICE), serverId, name, position, parentId
-- **Message**: channelId, authorId, type, content, position, createdDate, updatedDate
-- **Member**: serverId, userId, joiningDate
-- **Role**: serverId, name, permissions, position
-- **MemberRole**: associative entity (user + role + permissions)
+## Workflow
 
-## Key Workflows
+1. **Регистрация** — валидация username → кодирование пароля → генерация JWT.
+2. **Создание сервера** — сохранение → дефолтная роль → owner member → связывание роли.
+3. **Создание канала** — проверка сервера → расчёт позиции → сохранение.
+4. **Сообщение** — проверка канала → расчёт позиции → сохранение → broadcast через WebSocket.
+5. **Участники** — вступление → назначение роли → разрешения.
 
-1. **User Registration**: username validation → password encoding → JWT generation
-2. **Server Creation**: save server → create default role → create owner member → link role
-3. **Channel Creation**: validate server exists → check position → save channel
-4. **Message Flow**: validate channel → calculate position → save → broadcast via WebSocket
-5. **Member Management**: join server → assign role → grant permissions
+## Бизнес-правила
 
-## Business Rules
+- Позиционная сортировка для Channel и Message (не по дате).
+- Внешние ключи — primitve `long`, без JPA-связей.
+- `@CreationTimestamp` для создаваемых полей; `updatedDate` — без аннотации.
+- JWT ключ обязателен, без дефолта.
+- Проверка уникальности username через HTTP 404.
+- MemberRole — ассоциативная сущность, не `@ManyToMany`.
 
-- Position-based ordering for Channel and Message (not createdDate)
-- No JPA relationships — foreign keys as `long` IDs
-- `@CreationTimestamp` for all timestamp fields
-- JWT key mandatory without default
-- Username uniqueness check via HTTP 404 signal
-- MemberRole as associative entity (not `@ManyToMany`)
+## Поток данных
 
-## Data Flow
-
-- Controller → Handler → Service → Repository
-- DTO records → Entity builders → Repository save
-- WebSocket events via sealed interface ReadEvent
-- RestClient for inter-service calls (`*ClientImpl`)
+```
+DTO → Entity builders → Repository save
+WebSocket events → sealed interface ReadEvent
+RestClient → межсервисные вызовы (*ClientImpl)
+```

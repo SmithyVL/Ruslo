@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import {ref} from "vue"
+import {useRouter} from "vue-router"
 import RusloTextField from "@/components/form/RusloTextField.vue"
 import RusloSubmitBtn from "@/components/containment/button/RusloSubmitBtn.vue"
 import RusloPlainBtn from "@/components/containment/button/RusloPlainBtn.vue"
@@ -8,6 +9,7 @@ import {SignInDto} from "@/api/dto/request/auth/SignInDto"
 import rules from "@/util/rules"
 import authApi from "@/api/authApi"
 
+const router = useRouter()
 const form = ref()
 const loading = ref()
 const errMsg = ref()
@@ -20,7 +22,10 @@ function signIn() {
 
   loading.value = true
   authApi.signIn(signInDto.value)
-    .then(() => console.log(`Выполнен вход`))
+    .then((token) => {
+      localStorage.setItem("token", token)
+      router.push("/home")
+    })
     .catch((error) => errMsg.value = error.message)
     .finally(() => loading.value = false)
 }

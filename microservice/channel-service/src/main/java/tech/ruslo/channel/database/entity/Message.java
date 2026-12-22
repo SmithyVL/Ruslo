@@ -39,10 +39,10 @@ public class Message extends BaseEntity {
     @Column(nullable = false)
     private long position;
 
-    @Column(name = "created_date", nullable = false, columnDefinition = "timestamptz")
+    @Column(name = "created_date", nullable = false, columnDefinition = "timestamp with time zone")
     @CreationTimestamp
     private Instant createdDate;
 
-    @Column(name = "updated_date", columnDefinition = "timestamptz")
+    @Column(name = "updated_date", columnDefinition = "timestamp with time zone")
     private Instant updatedDate;
 }

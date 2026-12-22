@@ -1,19 +1,15 @@
----
-name: deployment
-description: Docker, CI/CD, YAML anchors, .dockerignore. Загружается при работе с деплоем.
----
-
-# Deployment Patterns — Ruslo
+# Деплой
 
 ## Docker
 
-- Multi-stage builds: builder (JDK) → runtime (JRE)
-- `.dockerignore` in root, excludes `.gradle/`, `build/`, `.idea/`
-- No empty lines at end of files
-- JRE-only runtime
+- Multi-stage сборки: builder (JDK) → runtime (JRE).
+- `.dockerignore` в корне исключает `.gradle/`, `build/`, `.idea/`.
+- Runtime — только JRE.
+- Без пустых строк в конце файлов.
 
 ## Docker Compose
 
-- YAML anchors for repeating variables
-- Single `app_network`
-- `SERVICE_PORT` per service (8081=channel, 8082=gateway, 8083=server, 8084=user)
+- Единая сеть `app_network`.
+- `SERVICE_PORT` для каждого сервиса: 8081 (channel), 8082 (gateway), 8083 (server), 8084 (user).
+- Секреты через `.env` (не коммитить): `JWT_KEY`, `SERVICE_DB_PASSWORD`.
+- PostgreSQL: по одной БД на микросервис.
